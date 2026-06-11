@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Week 0 — Human x AI Builder Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090f; --surface:#0c0f1a; --card:#111827; --border:#2a3040;
+  --cyan:#00d4ff; --cdim:#0a2235; --cborder:rgba(0,212,255,0.28);
+  --gold:#f5a623; --green:#00e676; --red:#c44a1e;
+  --ink:#e8eaf2; --mid:#7a8496;
+  --gap:clamp(6px,1.8vw,12px);
+  --pad:clamp(14px,3.5vw,32px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;font-size:clamp(12px,2.2vw,14px);line-height:1.55;min-height:100dvh;overflow-x:hidden}
+
+/* APP */
+.app{display:flex;flex-direction:column;min-height:100dvh}
+
+/* STAGE */
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(6px,1.5vw,16px);background:#030507}
+
+/* SLIDE FRAME — fluid 16:9, never clips content */
+.frame{width:100%;max-width:960px;position:relative;background:var(--bg);border:1px solid var(--border);overflow:hidden}
+.frame::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,212,255,.025)1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.025)1px,transparent 1px);
+  background-size:clamp(20px,4vw,40px) clamp(20px,4vw,40px)
+}
+
+/* On desktop keep 16:9 */
+@media(min-width:601px){
+  .frame{aspect-ratio:16/9}
+  .slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden}
+}
+
+/* On mobile slides flow naturally */
+@media(max-width:600px){
+  .frame{aspect-ratio:unset;min-height:80vw}
+  .slide{position:static;min-height:80vw}
+}
+
+.slide{display:none;flex-direction:column;padding:var(--pad);z-index:1;animation:sin .3s ease both}
+.slide.active{display:flex}
+@keyframes sin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* PROGRESS */
+.prog{position:absolute;bottom:0;left:0;height:2px;background:var(--cyan);transition:width .3s ease;z-index:10}
+
+/* NOTES PANEL */
+.notes{background:var(--surface);border-top:1px solid rgba(255,255,255,.07);display:grid;grid-template-columns:clamp(130px,18vw,190px) 1fr;max-height:clamp(150px,26vh,210px)}
+.nnav{background:var(--bg);border-right:1px solid rgba(255,255,255,.06);padding:clamp(8px,1.5vw,14px);display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.nctr{font-family:'IBM Plex Mono',monospace;font-size:clamp(9px,1.5vw,11px);color:var(--mid);margin-bottom:3px;white-space:nowrap}
+.nctr span{color:var(--cyan);font-weight:500}
+.nbtn{background:none;border:1px solid var(--border);color:var(--mid);font-family:'IBM Plex Mono',monospace;font-size:clamp(9px,1.5vw,11px);padding:5px 7px;cursor:pointer;border-radius:3px;transition:all .15s;letter-spacing:.06em;text-transform:uppercase}
+.nbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.thumbs{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.th{width:18px;height:11px;background:var(--border);border-radius:2px;cursor:pointer;border:1px solid transparent;transition:all .15s}
+.th:hover{border-color:var(--mid)}
+.th.on{border-color:var(--cyan);background:var(--cdim)}
+.kbhint{font-size:9px;color:var(--border);line-height:1.5;margin-top:auto}
+.ncnt{padding:clamp(8px,1.5vw,14px) clamp(10px,2vw,20px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ntitle{font-family:'IBM Plex Mono',monospace;font-size:clamp(8px,1.4vw,10px);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin-bottom:7px}
+.ntext{font-size:clamp(10px,1.7vw,12.5px);line-height:1.7;color:#9aa4b8;white-space:pre-wrap}
+.ntext strong{color:var(--ink);font-weight:600}
+
+@media(max-width:600px){
+  .notes{grid-template-columns:1fr;max-height:none}
+  .nnav{border-right:none;border-bottom:1px solid rgba(255,255,255,.06);flex-direction:row;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 12px}
+  .nctr{margin-bottom:0}
+  .kbhint,.thumbs{display:none}
+  .ncnt{max-height:180px}
+}
+
+/* ── TYPE ── */
+.ey{font-family:'IBM Plex Mono',monospace;font-size:clamp(8px,1.6vw,10px);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:clamp(5px,1.2vw,10px)}
+.h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,5.5vw,50px);line-height:1.0;letter-spacing:-.03em}
+.h1 em{font-style:italic;color:var(--cyan)}
+.h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(16px,3.2vw,26px);line-height:1.1;letter-spacing:-.02em}
+.h2 em{font-style:italic;color:var(--cyan)}
+
+/* ── CARDS ── */
+.c{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:clamp(9px,1.8vw,16px) clamp(10px,2vw,18px)}
+.c.glow{background:var(--cdim);border-color:var(--cborder)}
+.c.dark{background:#1a0a0a;border-color:#5c2020}
+.c.info{background:#1a2a0a;border-color:#3a6010}
+
+/* ── PILL ── */
+.pill{display:inline-flex;background:var(--cyan);color:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:clamp(7px,1.4vw,9px);font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:3px 9px;border-radius:3px}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--gap)}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(4px,1vw,8px)}
+.fc{display:flex;flex-direction:column;gap:var(--gap)}
+@media(max-width:480px){.g2{grid-template-columns:1fr}}
+@media(max-width:560px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.g3{grid-template-columns:1fr}.g5{grid-template-columns:repeat(3,1fr)}}
+
+/* ── STEP ROW ── */
+.step{display:flex;align-items:center;gap:clamp(7px,1.4vw,12px);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:clamp(7px,1.3vw,10px) clamp(9px,1.7vw,14px)}
+.step.hi{background:var(--cdim);border-color:var(--cborder)}
+.sn{width:clamp(20px,2.8vw,26px);height:clamp(20px,2.8vw,26px);border-radius:50%;border:1.5px solid;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:900;font-size:clamp(9px,1.6vw,12px);flex-shrink:0}
+.sw{font-weight:600;font-size:clamp(11px,2vw,13px);min-width:clamp(40px,5.5vw,65px)}
+.sd{font-size:clamp(9px,1.6vw,11px);color:var(--mid)}
+
+/* ── RULE CARD ── */
+.rule{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:clamp(7px,1.3vw,11px) clamp(9px,1.7vw,14px);display:grid;grid-template-columns:clamp(24px,3.5vw,34px) 1fr;gap:7px;align-items:start}
+.rn{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(14px,2.2vw,18px);color:var(--cyan)}
+.rt{font-weight:600;font-size:clamp(10px,1.8vw,12px);color:var(--ink)}
+.rs{font-size:clamp(9px,1.5vw,11px);color:var(--mid);margin-top:2px}
+
+/* ── WEEK CELL ── */
+.wk{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:clamp(5px,1vw,9px);text-align:center}
+.wk.on{background:var(--cdim);border-color:var(--cborder)}
+.wkl{font-family:'IBM Plex Mono',monospace;font-size:clamp(6px,1.2vw,8px);letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin-bottom:2px}
+.wks{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(10px,1.8vw,13px)}
+
+/* ── REF COL ── */
+.ref{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:clamp(9px,1.7vw,14px)}
+.refh{font-family:'IBM Plex Mono',monospace;font-size:clamp(8px,1.4vw,10px);letter-spacing:.17em;text-transform:uppercase;text-align:center;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.ri{display:flex;align-items:center;gap:7px;font-size:clamp(10px,1.8vw,12px);padding:4px 0;border-bottom:1px solid var(--border)}
+.ri:last-child{border-bottom:none}
+.ri .rnum{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(11px,2vw,13px);color:var(--cyan);width:16px;flex-shrink:0}
+.ri.grn .rnum{color:var(--green)}
+
+/* ── PLEDGE ── */
+.pledge{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:clamp(11px,2vw,16px) clamp(14px,2.5vw,22px);text-align:center;font-family:'Fraunces',serif;font-style:italic;font-size:clamp(13px,2.2vw,17px);color:var(--ink)}
+.pledge.hi{background:var(--cdim);border-color:var(--cborder);font-weight:700}
+
+/* ── IROW ── */
+.irow{display:grid;grid-template-columns:clamp(28px,4.5vw,40px) 1fr;gap:clamp(7px,1.4vw,12px);align-items:center;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:clamp(9px,1.7vw,13px) clamp(11px,2vw,16px)}
+.ii{font-size:clamp(16px,2.8vw,20px);text-align:center}
+.it{font-weight:600;font-size:clamp(11px,2vw,13px);margin-bottom:2px}
+.is{font-size:clamp(9px,1.6vw,11px);color:var(--mid)}
+
+/* ── ICE ROW ── */
+.icerow{display:grid;grid-template-columns:clamp(36px,5vw,50px) 2px 1fr;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.icen{text-align:center;font-family:'Fraunces',serif;font-weight:900;font-size:clamp(16px,2.8vw,24px);color:var(--cyan);display:flex;align-items:center;justify-content:center}
+.icebar{background:var(--cyan)}
+.icebody{padding:clamp(9px,1.7vw,13px) clamp(11px,2vw,16px)}
+.iceq{font-weight:600;font-size:clamp(11px,2vw,13px);margin-bottom:2px}
+.ices{font-size:clamp(9px,1.5vw,11px);color:var(--mid);font-style:italic}
+
+/* ── GROUP CARD ── */
+.grp{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:clamp(10px,1.8vw,15px)}
+.grp.on{background:var(--cdim);border-color:var(--cborder)}
+.grp.off{opacity:.42}
+.glbl{font-family:'IBM Plex Mono',monospace;font-size:clamp(8px,1.4vw,9px);letter-spacing:.17em;text-transform:uppercase;color:var(--mid);margin-bottom:6px}
+.grp.on .glbl{color:var(--cyan)}
+.gtit{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(12px,2.2vw,15px);color:var(--ink);margin-bottom:6px}
+.grp.off .gtit{color:#4a5568}
+.gdiv{height:1px;background:var(--border);margin-bottom:6px}
+.grp.on .gdiv{background:var(--cborder)}
+.gdesc{font-size:clamp(10px,1.7vw,12px);color:var(--mid)}
+.grp.on .gdesc{color:var(--ink)}
+.herebadge{display:inline-block;background:var(--cyan);color:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:clamp(7px,1.3vw,9px);font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:2px 8px;border-radius:2px;margin-bottom:6px}
+
+/* ── KEY BAR ── */
+.keybar{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:clamp(7px,1.3vw,11px) clamp(10px,2vw,14px);font-size:clamp(10px,1.7vw,12px);margin-top:var(--gap);flex-shrink:0}
+.infobar{background:#1a2a0a;border:1px solid #3a6010;border-radius:4px;padding:clamp(5px,1vw,8px) clamp(9px,1.7vw,13px);font-size:clamp(9px,1.5vw,11px);color:var(--green);font-weight:600;margin-top:var(--gap);flex-shrink:0}
+
+/* BG WORD */
+.bgword{position:absolute;right:-8px;top:-12px;font-family:'Fraunces',serif;font-weight:900;font-style:italic;font-size:clamp(60px,16vw,180px);color:rgba(0,212,255,.025);line-height:1;letter-spacing:-.05em;user-select:none;pointer-events:none;z-index:0}
+.abg{position:relative;z-index:1;flex:1;display:flex;flex-direction:column}
+
+/* utils */
+.mt{margin-top:var(--gap)}
+.cyan{color:var(--cyan)}
+.gold{color:var(--gold)}
+.green{color:var(--green)}
+.mid{color:var(--mid)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- STAGE -->
+<div class="stage">
+<div class="frame" id="deck">
+<div class="prog" id="prog"></div>
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide active" data-n="1">
+<div class="bgword">HAB</div>
+<div class="abg">
+  <div class="pill" style="width:fit-content;margin-bottom:clamp(10px,2.5vw,18px)">WEEK 0 &middot; ONBOARDING</div>
+  <div style="font-size:clamp(12px,2.2vw,16px);font-weight:300;color:var(--mid);margin-bottom:4px">Welcome to</div>
+  <div class="h1">Human &times; AI</div>
+  <div class="h1" style="font-style:italic;color:var(--cyan)">Builder Academy</div>
+  <div style="margin-top:clamp(10px,2vw,18px);font-size:clamp(11px,1.8vw,13px);font-style:italic;color:var(--mid)">Think. Prompt. Build. Test. Debug. Improve. Ship.</div>
+  <div style="margin-top:clamp(8px,1.5vw,14px);width:clamp(80px,20vw,180px);height:1px;background:var(--cyan)"></div>
+  <div style="margin-top:clamp(6px,1.2vw,10px);font-family:'IBM Plex Mono',monospace;font-size:clamp(8px,1.4vw,10px);color:var(--mid);letter-spacing:.05em">Session 0 &middot; 60&ndash;90 Minutes &middot; Cohort 1</div>
+</div>
+</div>
+
+<!-- SLIDE 2: REFRAME -->
+<div class="slide" data-n="2">
+<div class="ey">Reframe</div>
+<div class="h2" style="margin-bottom:var(--gap)">This is not a traditional coding class.</div>
+<div class="g2" style="flex:1;align-content:start">
+  <div class="c dark">
+    <div style="color:var(--red);font-weight:600;font-size:clamp(10px,1.8vw,12px);margin-bottom:var(--gap)">&#10060; Old Way</div>
+    <div class="fc" style="gap:clamp(4px,1vw,7px)">
+      <div style="font-size:clamp(10px,1.8vw,12px);color:#7a4040">Memorise syntax for months</div>
+      <div style="font-size:clamp(10px,1.8vw,12px);color:#7a4040">Build nothing useful early</div>
+      <div style="font-size:clamp(10px,1.8vw,12px);color:#7a4040">Give up before seeing results</div>
+      <div style="font-size:clamp(10px,1.8vw,12px);color:#7a4040">AI seen as a threat</div>
+      <div style="font-size:clamp(10px,1.8vw,12px);color:#7a4040">Only for CS graduates</div>
+    </div>
+  </div>
+  <div class="c glow">
+    <div style="color:var(--cyan);font-weight:600;font-size:clamp(10px,1.8vw,12px);margin-bottom:var(--gap)">&#9989; Our Way</div>
+    <div class="fc" style="gap:clamp(4px,1vw,7px)">
+      <div style="font-size:clamp(10px,1.8vw,12px)">Build real projects from Week 1</div>
+      <div style="font-size:clamp(10px,1.8vw,12px)">AI as a collaborator, not a crutch</div>
+      <div style="font-size:clamp(10px,1.8vw,12px)">Learn by doing, not by watching</div>
+      <div style="font-size:clamp(10px,1.8vw,12px)">Ship before you feel ready</div>
+      <div style="font-size:clamp(10px,1.8vw,12px)">Open to everyone</div>
+    </div>
+  </div>
+</div>
+<div class="keybar"><span class="mid">Key message: </span><span class="cyan" style="font-weight:600">AI does not replace thinking. </span><span class="mid">AI </span><span class="gold" style="font-weight:600;font-style:italic">amplifies</span><span class="mid"> thinking.</span></div>
+</div>
+
+<!-- SLIDE 3: ICEBREAKER -->
+<div class="slide" data-n="3">
+<div class="ey">Icebreaker</div>
+<div class="h2" style="margin-bottom:var(--gap)">Let&rsquo;s meet each other.</div>
+<div class="fc" style="flex:1;justify-content:space-evenly">
+  <div class="icerow"><div class="icen">01</div><div class="icebar"></div><div class="icebody"><div class="iceq">What&rsquo;s your name?</div><div class="ices">First name is fine &mdash; we&rsquo;re all builders here.</div></div></div>
+  <div class="icerow"><div class="icen">02</div><div class="icebar"></div><div class="icebody"><div class="iceq">What do you currently do?</div><div class="ices">Student, professional, business owner &mdash; anything.</div></div></div>
+  <div class="icerow"><div class="icen">03</div><div class="icebar"></div><div class="icebody"><div class="iceq">What would you love to build someday?</div><div class="ices">A website, app, dashboard, AI tool &mdash; dream big.</div></div></div>
+</div>
+</div>
+
+<!-- SLIDE 4: THREE GROUPS -->
+<div class="slide" data-n="4">
+<div class="ey">The Framework</div>
+<div class="h2" style="margin-bottom:var(--gap)">What is a Human &times; AI Builder?</div>
+<div class="g3" style="flex:1;align-content:start">
+  <div class="grp off"><div class="glbl">Group A</div><div class="gtit" style="color:#4a5568">Professional Developers</div><div class="gdiv"></div><div class="gdesc" style="color:#4a5568">Write code from scratch. Years of training.</div></div>
+  <div class="grp off"><div class="glbl">Group B</div><div class="gtit" style="color:#4a5568">Non-Technical People</div><div class="gdiv"></div><div class="gdesc" style="color:#4a5568">Consumers of tech. Limited access.</div></div>
+  <div class="grp on"><div class="herebadge">YOU ARE HERE</div><div class="glbl">Group C</div><div class="gtit">Builders</div><div class="gdiv"></div><div class="gdesc">Use AI to identify problems + build solutions.</div></div>
+</div>
+<div class="keybar"><span class="mid">Key: </span><span class="cyan" style="font-weight:600">AI does not replace thinking.</span><span class="mid"> AI </span><span class="gold" style="font-weight:600;font-style:italic">amplifies</span><span class="mid"> thinking.</span></div>
+</div>
+
+<!-- SLIDE 5: 7-STEP -->
+<div class="slide" data-n="5">
+<div class="ey">The BUILD&trade; Method</div>
+<div class="h2" style="margin-bottom:var(--gap)">The 7-Step Builder Framework</div>
+<div class="g2" style="flex:1;align-content:start">
+  <div class="fc">
+    <div class="step"><div class="sn" style="color:var(--cyan);border-color:var(--cyan)">1</div><div class="sw cyan">Think</div><div class="sd">Define the problem clearly.</div></div>
+    <div class="step"><div class="sn" style="color:var(--cyan);border-color:var(--cyan)">2</div><div class="sw cyan">Prompt</div><div class="sd">Instruct AI with precision.</div></div>
+    <div class="step"><div class="sn" style="color:var(--gold);border-color:var(--gold)">3</div><div class="sw gold">Build</div><div class="sd">Generate the first version.</div></div>
+    <div class="step"><div class="sn" style="color:var(--gold);border-color:var(--gold)">4</div><div class="sw gold">Test</div><div class="sd">Run it. Break it. Find the gaps.</div></div>
+  </div>
+  <div class="fc">
+    <div class="step"><div class="sn" style="color:#00c9a7;border-color:#00c9a7">5</div><div class="sw" style="color:#00c9a7">Debug</div><div class="sd">Fix issues. One at a time.</div></div>
+    <div class="step"><div class="sn" style="color:#00c9a7;border-color:#00c9a7">6</div><div class="sw" style="color:#00c9a7">Improve</div><div class="sd">Upgrade design &amp; functionality.</div></div>
+    <div class="step hi"><div class="sn" style="color:var(--green);border-color:var(--green)">7</div><div class="sw green">Ship</div><div class="sd" style="color:var(--ink)">Deploy. Make it real. Show the world.</div></div>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 6: OUTCOMES -->
+<div class="slide" data-n="6">
+<div class="ey">Outcomes</div>
+<div class="h2" style="margin-bottom:var(--gap)">By the end of this cohort, you will have:</div>
+<div class="g3" style="flex:1;align-content:start">
+  <div class="ref"><div class="refh cyan">Skills</div><div class="ri">AI-assisted building</div><div class="ri">Prompt engineering</div><div class="ri">Debugging mindset</div><div class="ri">Deployment workflow</div></div>
+  <div class="ref"><div class="refh gold">Projects</div><div class="ri">Expense Tracker</div><div class="ri">Portfolio Website</div><div class="ri">Business Dashboard</div><div class="ri">Final Capstone</div></div>
+  <div class="ref"><div class="refh green">Assets</div><div class="ri">Active GitHub profile</div><div class="ri">Live portfolio site</div><div class="ri">Project collection</div><div class="ri">Completion certificate</div></div>
+</div>
+<div class="c mt" style="padding:clamp(7px,1.3vw,10px) clamp(10px,2vw,14px);font-size:clamp(9px,1.5vw,11px);color:var(--mid);font-style:italic;flex-shrink:0">Reality check: AI helps you build faster &mdash; it does not remove the need to think. Bugs and confusion are proof you&rsquo;re building something real.</div>
+</div>
+
+<!-- SLIDE 7: PROGRAM STRUCTURE -->
+<div class="slide" data-n="7">
+<div class="ey">Program Structure</div>
+<div class="h2" style="margin-bottom:var(--gap)">How every week works.</div>
+<div class="g5" style="margin-bottom:var(--gap)">
+  <div class="c" style="text-align:center;padding:clamp(7px,1.3vw,12px) 4px"><div style="font-size:clamp(14px,2.5vw,20px);margin-bottom:4px">&#128218;</div><div style="font-size:clamp(8px,1.4vw,10px);font-weight:600;color:var(--cyan);margin-bottom:3px">Live Sessions</div><div style="font-size:clamp(8px,1.3vw,10px);color:var(--mid)">Concepts live.</div></div>
+  <div class="c" style="text-align:center;padding:clamp(7px,1.3vw,12px) 4px"><div style="font-size:clamp(14px,2.5vw,20px);margin-bottom:4px">&#128296;</div><div style="font-size:clamp(8px,1.4vw,10px);font-weight:600;color:var(--cyan);margin-bottom:3px">Build Sessions</div><div style="font-size:clamp(8px,1.3vw,10px);color:var(--mid)">Build together.</div></div>
+  <div class="c" style="text-align:center;padding:clamp(7px,1.3vw,12px) 4px"><div style="font-size:clamp(14px,2.5vw,20px);margin-bottom:4px">&#128203;</div><div style="font-size:clamp(8px,1.4vw,10px);font-weight:600;color:var(--cyan);margin-bottom:3px">Assignments</div><div style="font-size:clamp(8px,1.3vw,10px);color:var(--mid)">Learning locked.</div></div>
+  <div class="c" style="text-align:center;padding:clamp(7px,1.3vw,12px) 4px"><div style="font-size:clamp(14px,2.5vw,20px);margin-bottom:4px">&#128269;</div><div style="font-size:clamp(8px,1.4vw,10px);font-weight:600;color:var(--cyan);margin-bottom:3px">Reviews</div><div style="font-size:clamp(8px,1.3vw,10px);color:var(--mid)">Real feedback.</div></div>
+  <div class="c" style="text-align:center;padding:clamp(7px,1.3vw,12px) 4px"><div style="font-size:clamp(14px,2.5vw,20px);margin-bottom:4px">&#127908;</div><div style="font-size:clamp(8px,1.4vw,10px);font-weight:600;color:var(--cyan);margin-bottom:3px">Showcase</div><div style="font-size:clamp(8px,1.3vw,10px);color:var(--mid)">Demo Day!</div></div>
+</div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:clamp(7px,1.3vw,9px);color:var(--mid);margin-bottom:clamp(4px,.8vw,7px);text-transform:uppercase;letter-spacing:.18em">Your Journey</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(4px,1vw,7px)">
+  <div class="wk on"><div class="wkl">Week 0</div><div class="wks">Understand</div></div>
+  <div class="wk"><div class="wkl">Week 1</div><div class="wks">Build</div></div>
+  <div class="wk"><div class="wkl">Week 2</div><div class="wks">Debug</div></div>
+  <div class="wk"><div class="wkl">Week 3</div><div class="wks">Improve</div></div>
+  <div class="wk"><div class="wkl">Week 4</div><div class="wks">Ship</div></div>
+</div>
+</div>
+
+<!-- SLIDE 8: RULES -->
+<div class="slide" data-n="8">
+<div class="ey">Community Standards</div>
+<div class="h2" style="margin-bottom:var(--gap)">The rules that protect everyone.</div>
+<div class="g2" style="flex:1;align-content:start">
+  <div class="fc">
+    <div class="rule"><div class="rn">01</div><div><div class="rt">Be respectful.</div><div class="rs">Everyone starts somewhere. Judgement has no place here.</div></div></div>
+    <div class="rule"><div class="rn">02</div><div><div class="rt">Ask questions.</div><div class="rs">Confusion is part of learning. Silence slows everyone down.</div></div></div>
+    <div class="rule"><div class="rn">03</div><div><div class="rt">Share your work.</div><div class="rs">Builders learn by showing. Share screenshots and links.</div></div></div>
+  </div>
+  <div class="fc">
+    <div class="rule"><div class="rn">04</div><div><div class="rt">Help others.</div><div class="rs">When you teach, you understand it twice as well.</div></div></div>
+    <div class="rule"><div class="rn">05</div><div><div class="rt">Don&rsquo;t compare your beginning to someone else&rsquo;s progress.</div><div class="rs">You&rsquo;re on your own timeline.</div></div></div>
+    <div class="rule"><div class="rn">06</div><div><div class="rt">Focus on building, not perfection.</div><div class="rs">Shipped and imperfect beats perfect and unbuilt.</div></div></div>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 9: SUCCESS -->
+<div class="slide" data-n="9">
+<div class="ey">Success Formula</div>
+<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:var(--gap)">
+  <div class="h2">Success</div>
+  <div style="font-family:'Fraunces',serif;font-size:clamp(16px,3vw,24px);color:var(--mid)">=</div>
+  <div class="h2" style="color:var(--cyan);font-style:italic">Consistency</div>
+</div>
+<div class="g2" style="flex:1;align-content:start">
+  <div class="c dark">
+    <div style="font-size:clamp(9px,1.5vw,11px);font-style:italic;color:var(--red);margin-bottom:var(--gap)">NOT the one who is&hellip;</div>
+    <div class="fc" style="gap:clamp(4px,1vw,7px)">
+      <div style="font-size:clamp(10px,1.8vw,12px);color:#7a4040">&#10007; The smartest in the room</div>
+      <div style="font-size:clamp(10px,1.8vw,12px);color:#7a4040">&#10007; The most technical</div>
+      <div style="font-size:clamp(10px,1.8vw,12px);color:#7a4040">&#10007; Already experienced with code</div>
+      <div style="font-size:clamp(10px,1.8vw,12px);color:#7a4040">&#10007; Best at typing fast</div>
+    </div>
+  </div>
+  <div class="c glow">
+    <div style="font-size:clamp(9px,1.5vw,11px);font-style:italic;color:var(--cyan);margin-bottom:var(--gap)">IS the one who is&hellip;</div>
+    <div class="fc" style="gap:clamp(4px,1vw,7px)">
+      <div style="font-size:clamp(10px,1.8vw,12px)">&#10003; Consistent &mdash; shows up every week</div>
+      <div style="font-size:clamp(10px,1.8vw,12px)">&#10003; Curious &mdash; asks why, not just how</div>
+      <div style="font-size:clamp(10px,1.8vw,12px)">&#10003; Willing to experiment and break things</div>
+      <div style="font-size:clamp(10px,1.8vw,12px)">&#10003; Willing to ask for help</div>
+    </div>
+  </div>
+</div>
+<div class="keybar"><span class="gold" style="font-weight:600">Your story: </span><span class="mid">Finance &rarr; Technology &rarr; AI Builder. Share it. Authenticity builds trust.</span></div>
+</div>
+
+<!-- SLIDE 10: COMMITMENT -->
+<div class="slide" data-n="10">
+<div class="ey">The Commitment</div>
+<div class="h2" style="margin-bottom:var(--gap)">Say this out loud. Mean it.</div>
+<div class="fc" style="flex:1;justify-content:space-evenly">
+  <div class="pledge">&ldquo;I will build before I doubt myself.&rdquo;</div>
+  <div class="pledge hi">&ldquo;I will test before I assume.&rdquo;</div>
+  <div class="pledge">&ldquo;I will ask before I quit.&rdquo;</div>
+  <div class="pledge hi">&ldquo;I will ship before I seek perfection.&rdquo;</div>
+</div>
+</div>
+
+<!-- SLIDE 11: WEEK 1 PREVIEW -->
+<div class="slide" data-n="11">
+<div class="ey">Coming Up Next</div>
+<div style="display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:var(--gap)">
+  <div style="font-family:'Fraunces',serif;font-size:clamp(16px,3vw,24px);color:var(--mid)">Week 1:</div>
+  <div class="h2">Building in the AI Era</div>
+</div>
+<div class="fc" style="flex:1;justify-content:space-evenly">
+  <div class="irow"><div class="ii">&#127760;</div><div><div class="it">How software is changing</div><div class="is">The shift from manual to AI-assisted development.</div></div></div>
+  <div class="irow"><div class="ii">&#129309;</div><div><div class="it">Human vs AI roles</div><div class="is">What you decide. What AI executes.</div></div></div>
+  <div class="irow"><div class="ii">&#128172;</div><div><div class="it">Why prompting matters</div><div class="is">The skill that separates fast builders from slow ones.</div></div></div>
+  <div class="irow"><div class="ii">&#128640;</div><div><div class="it">Your first project</div><div class="is">We start building in the very first session.</div></div></div>
+</div>
+<div class="infobar">&#9889; Before Week 1: Install VS Code &middot; Chrome &middot; Live Server &middot; ChatGPT &middot; Create GitHub account</div>
+</div>
+
+<!-- SLIDE 12: REFERENCE CARD -->
+<div class="slide" data-n="12">
+<div class="ey">Builder Reference Card</div>
+<div class="h2" style="margin-bottom:var(--gap)">Take this with you. Use it every week.</div>
+<div class="g3" style="flex:1;align-content:start">
+  <div class="ref"><div class="refh cyan">7-Step Framework</div><div class="ri"><span class="rnum">1</span>Think</div><div class="ri"><span class="rnum">2</span>Prompt</div><div class="ri"><span class="rnum">3</span>Build</div><div class="ri"><span class="rnum">4</span>Test</div><div class="ri"><span class="rnum">5</span>Debug</div><div class="ri"><span class="rnum">6</span>Improve</div><div class="ri grn"><span class="rnum">7</span>Ship</div></div>
+  <div class="fc" style="gap:var(--gap)">
+    <div class="c glow" style="text-align:center;padding:clamp(10px,1.8vw,14px)"><div style="font-family:'IBM Plex Mono',monospace;font-size:clamp(7px,1.3vw,9px);color:var(--cyan);text-transform:uppercase;letter-spacing:.17em;margin-bottom:7px">Cohort Goal</div><div style="font-family:'Fraunces',serif;font-weight:900;font-size:clamp(12px,2.2vw,15px)">Build real projects.<br>Leave with proof.</div></div>
+    <div class="c" style="text-align:center;padding:clamp(10px,1.8vw,14px)"><div style="font-family:'IBM Plex Mono',monospace;font-size:clamp(7px,1.3vw,9px);color:var(--gold);text-transform:uppercase;letter-spacing:.17em;margin-bottom:7px">Success Rule</div><div style="font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:clamp(12px,2.2vw,15px)">Progress over perfection.</div><div style="font-size:clamp(9px,1.5vw,11px);color:var(--mid);margin-top:5px;font-style:italic">Ship before you&rsquo;re ready.</div></div>
+  </div>
+  <div class="ref"><div class="refh green">Week 1 Prep</div><div style="font-size:clamp(7px,1.3vw,9px);color:var(--mid);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Install:</div><div class="ri">&#10003;&nbsp;VS Code</div><div class="ri">&#10003;&nbsp;Chrome Browser</div><div class="ri">&#10003;&nbsp;ChatGPT (free)</div><div class="ri">&#10003;&nbsp;Live Server (ext)</div><div style="font-size:clamp(7px,1.3vw,9px);color:var(--mid);text-transform:uppercase;letter-spacing:.1em;margin:7px 0 5px">Create:</div><div class="ri">&#10003;&nbsp;GitHub account</div><div class="ri">&#10003;&nbsp;Vercel account</div></div>
+</div>
+</div>
+
+</div><!-- /frame -->
+</div><!-- /stage -->
+
+<!-- NOTES PANEL -->
+<div class="notes">
+  <div class="nnav">
+    <div class="nctr">Slide <span id="cur">1</span> / <span id="tot">12</span></div>
+    <button class="nbtn" onclick="prev()">&#8592; Prev</button>
+    <button class="nbtn" onclick="next()">Next &#8594;</button>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="kbhint">&#8592; &#8594; keys or Space</div>
+  </div>
+  <div class="ncnt">
+    <div class="ntitle">Speaker Notes</div>
+    <div class="ntext" id="ntext"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+<script>
+const NOTES=[
+`<strong>WELCOME</strong>\n\nStand at the front. Don't rush.\n\nSay:\n"Before we start — pause and appreciate what you've done. You signed up. Most people think about learning something new and never take that first step. You did."\n\nTone: warm, confident, unhurried. This first impression sets the culture for 4 weeks.`,
+`<strong>REFRAMING EXPECTATIONS</strong>\n\nSay:\n"This is not a place where you spend months memorising syntax before building something useful. That approach works but most people quit before seeing results."\n\n"This academy is about learning to build in the age of AI."\n\nPoint to the right card: "This is what the next 4 weeks look like."\n\nWatch for nodding. This slide shifts the room's energy.`,
+`<strong>ICEBREAKER</strong>\n\nGo first:\n"I'll go first. My name is [Name]. I [background]. I'm building the Human x AI Builder Academy."\n\nListen carefully to Q3 — "What would you love to build?"\nWrite the answers. Reference them in Week 3 when students feel stuck.\n\nTime budget: max 10–12 minutes.\nEnergy tip: react genuinely. Enthusiasm is contagious.`,
+`<strong>THREE GROUPS — CORE CONCEPT</strong>\n\nSay:\n"AI is creating a third group — Builders. They identify a real problem, work with AI to build a solution, test it, improve it, and ship it."\n\nAnalogy:\n"Building a car from scratch required engineering. Advanced tools changed that. The same is happening in software."\n\nSay slowly:\n"AI does not replace thinking. AI amplifies thinking."`,
+`<strong>7-STEP FRAMEWORK</strong>\n\nWalk through each step — referenced every week.\n\nTHINK: Understand the problem before any AI tool.\nPROMPT: Specific, structured instructions — not just "make me an app."\nBUILD: First version. Won't be perfect. Expected.\nTEST: Run it. Break it. Testing is information.\nDEBUG: Copy the error. Describe it. AI diagnoses and fixes.\nIMPROVE: Better design, more features.\nSHIP: Deploy. Give it a real URL. The step most beginners skip.\n\nExercise: "What app would you build if failure wasn't possible?" 2 min.`,
+`<strong>OUTCOMES</strong>\n\nSkills: "AI as a coding collaborator — prompting, debugging, deployment. Forever skills."\n\nProjects: "Four real projects including a capstone you design."\n\nAssets: "Things you can show. GitHub, live portfolio, certificate."\n\nReality check:\n"Confusion, mistakes, and bugs are normal. They're signs you're building something real."`,
+`<strong>HOW THE COHORT WORKS</strong>\n\nLive Sessions: "Every Saturday. Main teaching. Attendance matters."\n\nBuild Sessions: "Wednesday evenings — hands-on. Breakthroughs happen here."\n\nAssignments: "This is where learning becomes a skill."\n\nReviews: "Specific, technical feedback on your work."\n\nShowcase: "Week 4 — Demo Day. Live, deployed project."\n\nJourney:\n"Week 0: understand → Week 1: build → Week 2: debug → Week 3: improve → Week 4: ship."`,
+`<strong>COMMUNITY RULES</strong>\n\n01: "Judgment kills learning communities."\n02: "If you're confused, someone else is too. Ask."\n03: "Even broken work. Post it."\n04: "When you explain, you learn twice."\n05: "You're not competing with others — you're competing with the version of yourself who almost didn't sign up."\n06: "Shipped and imperfect beats perfect and unbuilt."`,
+`<strong>SUCCESS FORMULA — PERSONAL STORY</strong>\n\nSay:\n"The students who succeed are consistent. They show up. They do daily tasks. They ask when stuck instead of disappearing."\n\nShare 3–4 minutes of your own journey. Be specific.\n\nCover:\n• Finance background — what it felt like not being "technical"\n• The moment you decided to transition\n• Your first project\n• Why AI changed the equation\n\nEnd: "I'm not asking you to believe you're a developer yet. Just believe you can build something real in 4 weeks."`,
+`<strong>THE BUILDER'S COMMITMENT</strong>\n\nSay:\n"I'm going to read each line. Read it back, out loud, together."\n\nRead each pledge slowly. Let the group repeat.\n\nAfter all four:\n"When things get hard — and they will — you'll remember what you said today."\n\nOptional: Ask students to screenshot this as their phone wallpaper.\n\nPause 10 seconds after the last pledge. Let the energy land.`,
+`<strong>WEEK 1 PREVIEW</strong>\n\nSay:\n"Next week: how software is changing — why this is the best possible time to start."\n\n"We'll cover the Human vs AI model, then we build. In the first session."\n\nSetup reminder:\n"Complete the checklist I'm sending to WhatsApp. VS Code, GitHub. Takes 20 minutes. Don't come without it."\n\nCLOSING:\n"Building is not reserved for a small group. Your job is not to compete with AI — it's to learn how to work with it. Welcome to Human x AI Builder Academy. Let's build."`,
+`<strong>REFERENCE CARD</strong>\n\nSay:\n"I'll drop this as a PDF in the WhatsApp group. Pin it. This is your reference for the whole cohort."\n\n"The 7-step framework is what we use on every project. Every single one."\n\nSetup column:\n"Right column is your homework before Week 1. None of it is optional."\n\nFinal close:\n"Any questions?" — 5–10 min Q&A.\n\n"I'll see you in the group. Week 1 starts [date]. Don't be late — we build from minute one."`
+];
+let cur=0;
+const slides=document.querySelectorAll('.slide');
+const total=slides.length;
+document.getElementById('tot').textContent=total;
+const ts=document.getElementById('thumbs');
+for(let i=0;i<total;i++){
+  const t=document.createElement('div');
+  t.className='th'+(i===0?' on':'');
+  t.title='Slide '+(i+1);
+  t.onclick=()=>goTo(i);
+  ts.appendChild(t);
+}
+function goTo(n){
+  slides[cur].classList.remove('active');
+  document.querySelectorAll('.th')[cur].classList.remove('on');
+  cur=Math.max(0,Math.min(n,total-1));
+  slides[cur].classList.add('active');
+  document.querySelectorAll('.th')[cur].classList.add('on');
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('ntext').innerHTML=NOTES[cur];
+  document.getElementById('prog').style.width=((cur+1)/total*100)+'%';
+  document.querySelector('.ncnt').scrollTop=0;
+}
+function next(){goTo(cur+1)}
+function prev(){goTo(cur-1)}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}
+  if(e.key==='ArrowLeft'){e.preventDefault();prev()}
+});
+let tx=0;
+document.getElementById('deck').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.getElementById('deck').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>40){dx<0?next():prev()}
+},{passive:true});
+goTo(0);
+</script>
+</body>
+</html>
